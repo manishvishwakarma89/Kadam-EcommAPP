@@ -2,32 +2,33 @@ name: DevSecOps
 
 on:
   push:
-    branches: [cicd]
+    branches: [main, feat/cicd]
     paths:
-      - 'backend/**'
-      - 'frontend/**'
+      - 'client/**'
+      - 'server/**'
       - '.github/workflows/**'
   pull_request:
-    branches: [cicd]
+    branches: [main, feat/cicd]
   workflow_dispatch:
 
-  jobs:
-  prep:
-    runs-on: ubuntu-latest
-    outputs:
-      tag: ${{ steps.t.outputs.tag }}
-    steps:
-      - id: t
-        run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+permissions:
+  contents: read
+
+jobs:
   code-quality:
     uses: ./.github/workflows/code-quality.yml
-    needs: prep
     secrets: inherit
 
   secret-scanning:
     uses: ./.github/workflows/secret-scanning.yml
+    secrets: inherit
+    with:
+      GIT_TOKEN: ${{ secrets.GIT_TOKEN }}
+
   dependency-checks:
     uses: ./.github/workflows/dependency-scan.yml
+    secrets: inherit
+
   docker-checks:
-    uses: ./.github/workflows/docker-scans.yml
+    uses: ./.github/workflows/docker-scan.yml
     secrets: inherit
