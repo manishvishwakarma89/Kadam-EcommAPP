@@ -7,6 +7,9 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker)](https://www.docker.com/)
 
 Kadam Store is a full-stack online shop for mithai, khakra, dry fruits, farsan and more. It has a React storefront, a password-protected admin panel for managing products and categories, and customer accounts with order history. The backend is a small Express API backed by MongoDB.
+<img width="1840" height="916" alt="image" src="https://github.com/user-attachments/assets/e2f563bd-a064-44b6-8055-9dae60495fc9" />
+<br>
+
 
 ## ✨ Features
 
