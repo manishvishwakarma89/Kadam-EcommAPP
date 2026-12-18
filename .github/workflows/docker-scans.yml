@@ -1,0 +1,80 @@
+name: Docker image scan
+
+on:
+  push:
+    branches: [main, feat/cicd]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image-scan:
+    name: Scan ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false              # scan every image even if one fails
+      matrix:
+        include:
+          - name: kiranashop-frontend
+            context: ./client
+            dockerfile: ./client/Dockerfile
+          - name: kiranashop-backend
+            context: ./server
+            dockerfile: ./server/Dockerfile
+          - name: mongodb            # third-party image, scanned as-is
+            image: mongo:7
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make reports dir
+        run: mkdir -p reports
+
+      - name: Build image locally (not pushed)
+        if: matrix.context != ''
+        run: docker build -t ${{ matrix.name }}:scan -f ${{ matrix.dockerfile }} ${{ matrix.context }}
+
+      - name: Pull image (third-party)
+        if: matrix.image != ''
+        run: docker pull ${{ matrix.image }}
+
+      - name: Set scan target
+        id: target
+        run: |
+          if [ -n "${{ matrix.image }}" ]; then
+            echo "ref=${{ matrix.image }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=${{ matrix.name }}:scan" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trivy scan (full report)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ steps.target.outputs.ref }}
+          format: table
+          output: reports/${{ matrix.name }}-trivy.txt
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '0'           # report only, never fails the job
+
+      - name: Trivy scan (JSON for later tooling)
+        if: always()
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ steps.target.outputs.ref }}
+          format: json
+          output: reports/${{ matrix.name }}-trivy.json
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '0'
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-scan-${{ matrix.name }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14
