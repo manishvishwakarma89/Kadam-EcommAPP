@@ -1,7 +1,14 @@
 name: Dependency scan
 on:
+  push:
+    branches: [feat/cicd]
+  pull_request:
+    branches: [feat/cicd]
   workflow_call:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   dependency-scan:
@@ -17,19 +24,22 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20    
+          node-version: 20
           cache: npm
           cache-dependency-path: |
-           client/package-lock.json 
-           server/package-lock.json
+            client/package-lock.json
+            server/package-lock.json
 
-      - name: Clean install dependencies
-        run: npm ci
+      - name: Clean install dependencies (client)
+        run: cd client && npm ci
 
       - name: npm audit (client)
         continue-on-error: true
         run: (cd client && npm audit) | tee reports/client-npm-audit.txt
-      
+
+      - name: Clean install dependencies (server)
+        run: cd server && npm ci
+
       - name: npm audit (server, includes mongoose and the MongoDB driver)
         continue-on-error: true
         run: (cd server && npm audit) | tee reports/server-npm-audit.txt

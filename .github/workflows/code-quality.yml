@@ -3,8 +3,9 @@ name: Code quality
 on:
   workflow_call:
   push:
-    branches: [main, feat/cicd]
+    branches: [feat/cicd]
   pull_request:
+    branches: [feat/cicd]
   workflow_dispatch:
 
 permissions:

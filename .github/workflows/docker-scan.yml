@@ -2,8 +2,9 @@ name: Docker image scan
 
 on:
   push:
-    branches: [main, feat/cicd]
+    branches: [feat/cicd]
   pull_request:
+    branches: [feat/cicd]
   workflow_call:
   workflow_dispatch:
 
