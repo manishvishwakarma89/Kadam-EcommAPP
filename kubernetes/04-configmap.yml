@@ -9,4 +9,4 @@ data:
   NEXT_PUBLIC_API_URL: "https://kiranashop.letsdeployit.com/api"
   NEXTAUTH_URL: "https://kiranashop.letsdeployit.com/"
   NEXTAUTH_SECRET: "c+nyU++25CIWYxjSBKWoS8N7vM6DwR5AkD3ct4R93l8="
-  JWT_SECRET: "320325aa1deeb48289653797ed555a6ed5012951100fda9d0844b2ef7e5b0ad9"
+  JWT_SECRET: "change-this-secret-key"
