@@ -32,3 +32,10 @@ jobs:
   docker-checks:
     uses: ./.github/workflows/docker-scan.yml
     secrets: inherit
+ 
+  docker-push:
+    if: github.event_name != 'pull_request'
+    needs: [code-quality,docker-checks,secret-scanning,dependency-checks]
+    uses: ./.github/workflows/docker-push.yml
+
+
