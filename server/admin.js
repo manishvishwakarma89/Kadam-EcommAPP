@@ -3,7 +3,6 @@ import jwt from "jsonwebtoken";
 import multer from "multer";
 import crypto from "crypto";
 import fs from "fs";
-import path from "path";
 import { Product, Category } from "./models.js";
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, JWT_SECRET } = process.env;
