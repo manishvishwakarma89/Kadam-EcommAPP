@@ -19,6 +19,10 @@ on:
     steps:
       - id: t
         run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+  code-quality:
+    uses: ./.github/workflows/code-quality.yml
+    needs: prep
+    secrets: inherit
 
   secret-scanning:
     uses: ./.github/workflows/secret-scanning.yml
@@ -27,4 +31,3 @@ on:
   docker-checks:
     uses: ./.github/workflows/docker-scans.yml
     secrets: inherit
-  
