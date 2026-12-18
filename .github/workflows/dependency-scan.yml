@@ -1,0 +1,50 @@
+name: Dependency scan
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  dependency-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Make reports dir
+        run: mkdir -p reports
+      
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20    
+          cache: npm
+          cache-dependency-path: |
+           client/package-lock.json 
+           server/package-lock.json
+
+      - name: Clean install dependencies
+        run: npm ci
+
+      - name: npm audit (client)
+        continue-on-error: true
+        run: (cd client && npm audit) | tee reports/client-npm-audit.txt
+      
+      - name: npm audit (server, includes mongoose and the MongoDB driver)
+        continue-on-error: true
+        run: (cd server && npm audit) | tee reports/server-npm-audit.txt
+
+      - name: Machine-readable reports
+        if: always()
+        run: |
+          (cd client && npm audit --json) > reports/client-npm-audit.json || true
+          (cd server && npm audit --json) > reports/server-npm-audit.json || true
+
+      - name: Upload Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-scan-report
+          path: reports/
+          retention-days: 14
+
