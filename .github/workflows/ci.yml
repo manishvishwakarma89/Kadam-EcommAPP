@@ -35,7 +35,7 @@ jobs:
  
   docker-push:
     if: github.event_name != 'pull_request'
-    needs: [code-quality,docker-checks,secret-scanning,dependency-checks]
+    needs: [code-quality,secret-scanning,dependency-checks,docker-checks]
     uses: ./.github/workflows/docker-push.yml
 
 
