@@ -1,6 +1,7 @@
 name: Code quality
 
 on:
+  workflow_call:
   push:
     branches: [main, feat/cicd]
   pull_request:
