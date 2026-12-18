@@ -1,0 +1,32 @@
+name: DevSecOps
+
+on:
+  push:
+    branches: [feat/cicd]
+    paths:
+      - 'client/**'
+      - 'server/**'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [feat/cicd]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  code-quality:
+    uses: ./.github/workflows/code-quality.yml
+    secrets: inherit
+
+  secret-scanning:
+    uses: ./.github/workflows/secret-scanning.yml
+    secrets: inherit
+
+  dependency-checks:
+    uses: ./.github/workflows/dependency-scan.yml
+    secrets: inherit
+
+  docker-checks:
+    uses: ./.github/workflows/docker-scan.yml
+    secrets: inherit

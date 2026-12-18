@@ -1,22 +1,5 @@
-# OS
-.DS_Store
-Thumbs.db
-
-# Editor
-.vscode/
-.idea/
-*.swp
-
-# Local env files
+node_modules/
+dist/
 .env
-.env.example
-
-# SSH / certs — never commit
-*.pem
-*.key
-
-# Logs
-*.log
-
-#Claude
-CLAUDE.md
+server/uploads/
+server/server.log

@@ -1,0 +1,11 @@
+title = "Kadam gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholder values committed in example and manifest files"
+regexes = [
+  '''change-me-now''',
+  '''replace-with-a-long-random-string''',
+]
